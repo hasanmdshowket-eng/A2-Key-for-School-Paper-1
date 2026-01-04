@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fun English Quiz Adventure! 🌟</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * { font-family: 'Times New Roman', Times, serif; }
+        
+        .bounce { animation: bounce 1s infinite; }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .slide-in { animation: slideIn 0.5s ease-out; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        
+        .wiggle { animation: wiggle 0.5s ease-in-out; }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-3deg); }
+            75% { transform: rotate(3deg); }
+        }
+        
+        .sparkle { animation: sparkle 1.5s ease-in-out infinite; }
+        @keyframes sparkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+        
+        .rainbow-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #fda085 100%);
+        }
+        
+        .fun-gradient {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .option-btn {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .option-btn:hover {
+            transform: scale(1.03) translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: fall 3s linear forwards;
+            pointer-events: none;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        
+        .star-burst {
+            position: absolute;
+            font-size: 24px;
+            animation: starBurst 0.6s ease-out forwards;
+            pointer-events: none;
+        }
+        @keyframes starBurst {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #10b981 0%, #34d399 50%, #6ee7b7 100%);
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .floating { animation: floating 3s ease-in-out infinite; }
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div id="app" class="min-h-screen"></div>
+
+    <script>
+        // --- DATA ---
+        const TEXT_PART_2 = [
+            { name: "Amy 🌸", text: "Our class has just won a prize for our school garden in a competition - and they're going to make a TV film about it! The judges liked our garden because the flowers are all different colours - and we painted some more on the wall around it. My cousin gave us advice about what to grow - she's learning about gardening at college. We're planning to grow some vegetables next year. I just hope the insects don't eat them all!" },
+            { name: "Flora 🌻", text: "Our teacher heard about the school garden competition on TV and told us about it. We decided to enter and won second prize! There's a high wall in our garden where many red and yellow climbing flowers grow and it looks as pretty as a painting! Our prize is a visit to a special garden where there are lots of butterflies and other insects. My aunt works there and she says it's amazing." },
+            { name: "Louisa 🌼", text: "The garden our class entered in the competition is very special. The flowers we've grown are all yellow! They look lovely on the video we made of the garden. We also grew lots of carrots and potatoes, and everyone says they taste fantastic. It was an interesting project. Our teacher taught us lots of things about the butterflies in our garden. We also watched a TV programme about them, and did some paintings to put on the classroom wall." }
+        ];
+
+        const TEXT_PART_3 = `I've just finished my first week at a new school and I'd like to tell you about it. Like other children in my country, I went to primary school until I was eleven and then I had to go to a different school for older children. I loved my primary school but I was excited to move to a new school.
+
+It was very strange on our first day. There were some kids from my primary school there, but most of the children in my year group were from different schools. But I soon started talking to the girl who was sitting beside me in maths. She lives near me so we walked home together. We're best friends now.
+
+When I saw our timetable there were lots of subjects, some were quite new to me! Lessons are harder now. They're longer and the subjects are more difficult, but the teachers help us a lot. At primary school we had all our lessons in one classroom. Now each subject is taught in a different room.
+
+It was difficult to find the classrooms at first because the school is so big. But the teachers gave us each a map of the school, so it's getting easier now.
+
+The worst thing is that I have lots more homework to do now. Some of it is fun but I need to get better at remembering when I have to give different pieces of work to the teachers!`;
+
+        const EXAM_DATA = [
+            { id: 1, part: 1, type: 'multiple-choice', timeLimit: 60, question: "Go upstairs if you want to", options: [{ id: 'A', text: "buy a dress for a party.", emoji: "👗" }, { id: 'B', text: "pay less for something to read.", emoji: "📚" }, { id: 'C', text: "find a game for a teenager.", emoji: "🎮" }], correctAnswer: 'B', visualType: 'sign', visualContent: { header: "Now on first floor:", items: ["Women's sports clothes 👕", "Toys for 0-12 year olds 🧸", "Half-price books 📖"] } },
+            { id: 2, part: 1, type: 'multiple-choice', timeLimit: 60, question: "The email tells us that:", options: [{ id: 'A', text: "Greta has forgotten when the next maths class is.", emoji: "🤔" }, { id: 'B', text: "Greta hopes Fiona will help her find her maths notes.", emoji: "📝" }, { id: 'C', text: "Greta wants to know what the maths homework is.", emoji: "✏️" }], correctAnswer: 'C', visualType: 'email', visualContent: { from: "Greta 💌", to: "Fiona", subject: "Help!", body: "Did you write down what we have to do before Thursday's maths class? I've lost my notes!" } },
+            { id: 3, part: 1, type: 'multiple-choice', timeLimit: 60, question: "The notice says:", options: [{ id: 'A', text: "Students not going on the trip cannot have a day off school.", emoji: "🏫" }, { id: 'B', text: "Students have to decide today if they would like to join the trip.", emoji: "🎯" }, { id: 'C', text: "Students going on the trip must come to school first.", emoji: "🚌" }], correctAnswer: 'A', visualType: 'notice', visualContent: { header: "Museum trip 🏛️", body: "Students who have not booked this trip should come to school as normal." } },
+            { id: 4, part: 1, type: 'multiple-choice', timeLimit: 60, question: "The website suggests you should:", options: [{ id: 'A', text: "Pay for tickets online before picking them up at school.", emoji: "💳" }, { id: 'B', text: "Check the website for information about when tickets will be available.", emoji: "🔍" }, { id: 'C', text: "Let the office know soon if you are planning to buy tickets.", emoji: "📞" }], correctAnswer: 'A', visualType: 'website', visualContent: { header: "Concert tickets 🎵", body: "Buy these on the school website, then collect them from the office" } },
+            { id: 5, part: 1, type: 'multiple-choice', timeLimit: 60, question: "What should Andy do?", options: [{ id: 'A', text: "invite some friends to play football", emoji: "👥" }, { id: 'B', text: "tell Jake if he can join him later", emoji: "📱" }, { id: 'C', text: "show Tom where Woodside School is", emoji: "🗺️" }], correctAnswer: 'B', visualType: 'phone', visualContent: { sender: "Jake ⚽", message: "Hi Andy. I'm playing football with Tom this afternoon on the field behind Woodside School. Do you want to come too? Let me know." } },
+            { id: 6, part: 1, type: 'multiple-choice', timeLimit: 60, question: "The rule for the competition is:", options: [{ id: 'A', text: "Swimmers at all levels can enter this competition.", emoji: "🏊" }, { id: 'B', text: "This competition is for people who can swim over 200 metres.", emoji: "🏆" }, { id: 'C', text: "The races in the competition will be 200 metres long.", emoji: "📏" }], correctAnswer: 'B', visualType: 'notice', visualContent: { header: "Swimming Competition 🏊‍♀️", body: "To enter the races, you must be able to swim more than 200 metres." } },
+            { id: 7, part: 2, type: 'multiple-choice', timeLimit: 90, question: "Whose class learnt about the garden competition from a TV programme?", options: [{ id: 'A', text: 'Amy', emoji: '🌸' }, { id: 'B', text: 'Flora', emoji: '🌻' }, { id: 'C', text: 'Louisa', emoji: '🌼' }], correctAnswer: 'B', contextText: true },
+            { id: 8, part: 2, type: 'multiple-choice', timeLimit: 90, question: "Whose class grew some vegetables?", options: [{ id: 'A', text: 'Amy', emoji: '🌸' }, { id: 'B', text: 'Flora', emoji: '🌻' }, { id: 'C', text: 'Louisa', emoji: '🌼' }], correctAnswer: 'C', contextText: true },
+            { id: 9, part: 2, type: 'multiple-choice', timeLimit: 90, question: "Whose class won a trip in the school garden competition?", options: [{ id: 'A', text: 'Amy', emoji: '🌸' }, { id: 'B', text: 'Flora', emoji: '🌻' }, { id: 'C', text: 'Louisa', emoji: '🌼' }], correctAnswer: 'B', contextText: true },
+            { id: 10, part: 2, type: 'multiple-choice', timeLimit: 90, question: "Whose class painted flowers on their garden wall?", options: [{ id: 'A', text: 'Amy', emoji: '🌸' }, { id: 'B', text: 'Flora', emoji: '🌻' }, { id: 'C', text: 'Louisa', emoji: '🌼' }], correctAnswer: 'A', contextText: true },
+            { id: 11, part: 2, type: 'multiple-choice', timeLimit: 90, question: "Whose class learnt about the insects in their garden?", options: [{ id: 'A', text: 'Amy', emoji: '🌸' }, { id: 'B', text: 'Flora', emoji: '🌻' }, { id: 'C', text: 'Louisa', emoji: '🌼' }], correctAnswer: 'C', contextText: true },
+            { id: 12, part: 2, type: 'multiple-choice', timeLimit: 90, question: "Whose class got help from someone in a pupil's family?", options: [{ id: 'A', text: 'Amy', emoji: '🌸' }, { id: 'B', text: 'Flora', emoji: '🌻' }, { id: 'C', text: 'Louisa', emoji: '🌼' }], correctAnswer: 'A', contextText: true },
+            { id: 13, part: 2, type: 'multiple-choice', timeLimit: 90, question: "Whose class chose flowers that were the same colour?", options: [{ id: 'A', text: 'Amy', emoji: '🌸' }, { id: 'B', text: 'Flora', emoji: '🌻' }, { id: 'C', text: 'Louisa', emoji: '🌼' }], correctAnswer: 'C', contextText: true },
+            { id: 14, part: 3, type: 'multiple-choice', timeLimit: 120, question: "How did Anna feel about moving to a new school?", options: [{ id: 'A', text: "worried about being with lots of older children", emoji: "😟" }, { id: 'B', text: "happy about the idea of doing something different", emoji: "😊" }, { id: 'C', text: "pleased because she was bored at her primary school", emoji: "😴" }], correctAnswer: 'B', contextTextPart3: true },
+            { id: 15, part: 3, type: 'multiple-choice', timeLimit: 120, question: "Who has become Anna's best friend at her new school?", options: [{ id: 'A', text: "someone from her primary school", emoji: "🏫" }, { id: 'B', text: "someone she knew from her home area", emoji: "🏠" }, { id: 'C', text: "someone she met in her new class", emoji: "✨" }], correctAnswer: 'C', contextTextPart3: true },
+            { id: 16, part: 3, type: 'multiple-choice', timeLimit: 120, question: "What does Anna say about the timetable at her new school?", options: [{ id: 'A', text: "It includes subjects she didn't do at primary school", emoji: "📚" }, { id: 'B', text: "She has shorter lessons than she had at her old school", emoji: "⏰" }, { id: 'C', text: "It is quite difficult to understand", emoji: "🤷" }], correctAnswer: 'A', contextTextPart3: true },
+            { id: 17, part: 3, type: 'multiple-choice', timeLimit: 120, question: "Why couldn't Anna find her classrooms?", options: [{ id: 'A', text: "She couldn't read a map", emoji: "🗺️" }, { id: 'B', text: "There was little time between lessons", emoji: "⏱️" }, { id: 'C', text: "The school building was very large", emoji: "🏛️" }], correctAnswer: 'C', contextTextPart3: true },
+            { id: 18, part: 3, type: 'multiple-choice', timeLimit: 120, question: "What does Anna say about the homework she has now?", options: [{ id: 'A', text: "She gets more help from some teachers than others", emoji: "👩‍🏫" }, { id: 'B', text: "She thinks it is the hardest part of school life", emoji: "📖" }, { id: 'C', text: "She remembers everything she's told to do", emoji: "🧠" }], correctAnswer: 'B', contextTextPart3: true },
+            { id: 19, part: 4, type: 'multiple-choice', timeLimit: 90, question: "However, there is a big (19) ________ between Wivenhoe and other hotels.", options: [{ id: 'A', text: 'change', emoji: '🔄' }, { id: 'B', text: 'variety', emoji: '🎨' }, { id: 'C', text: 'difference', emoji: '⭐' }], correctAnswer: 'C', contextTextPart4: true },
+            { id: 20, part: 4, type: 'multiple-choice', timeLimit: 90, question: "In fact, Wivenhoe is a hotel school for young people who are (20) ________ to get jobs...", options: [{ id: 'A', text: 'knowing', emoji: '🧠' }, { id: 'B', text: 'hoping', emoji: '🤞' }, { id: 'C', text: 'explaining', emoji: '💬' }], correctAnswer: 'B', contextTextPart4: true },
+            { id: 21, part: 4, type: 'multiple-choice', timeLimit: 90, question: "...in the hotel or restaurant (21) ________.", options: [{ id: 'A', text: 'business', emoji: '💼' }, { id: 'B', text: 'work', emoji: '🔨' }, { id: 'C', text: 'career', emoji: '📈' }], correctAnswer: 'A', contextTextPart4: true },
+            { id: 22, part: 4, type: 'multiple-choice', timeLimit: 90, question: "The students learn by helping staff... while their teachers (22) ________ them carefully.", options: [{ id: 'A', text: 'see', emoji: '👀' }, { id: 'B', text: 'look', emoji: '🔍' }, { id: 'C', text: 'watch', emoji: '👁️' }], correctAnswer: 'C', contextTextPart4: true },
+            { id: 23, part: 4, type: 'multiple-choice', timeLimit: 90, question: "They do everything, from making beds... to preparing menus and (23) ________ the telephone.", options: [{ id: 'A', text: 'calling', emoji: '📞' }, { id: 'B', text: 'answering', emoji: '✅' }, { id: 'C', text: 'speaking', emoji: '🗣️' }], correctAnswer: 'B', contextTextPart4: true },
+            { id: 24, part: 4, type: 'multiple-choice', timeLimit: 90, question: "...visitors say that Wivenhoe is the best hotel they have ever (24) ________ at.", options: [{ id: 'A', text: 'entered', emoji: '🚪' }, { id: 'B', text: 'stayed', emoji: '🛏️' }, { id: 'C', text: 'gone', emoji: '🚶' }], correctAnswer: 'B', contextTextPart4: true },
+            { id: 25, part: 5, type: 'text-input', timeLimit: 90, question: "Thank you (0) for (25) ________ your email.", correctAnswer: ['your', 'the'], contextTextPart5: true },
+            { id: 26, part: 5, type: 'text-input', timeLimit: 90, question: "(26) ________ it very cold in Canada?", correctAnswer: ['Is', 'is'], contextTextPart5: true },
+            { id: 27, part: 5, type: 'text-input', timeLimit: 90, question: "I heard that a (27) ________ of Canadians speak two languages...", correctAnswer: ['lot'], contextTextPart5: true },
+            { id: 28, part: 5, type: 'text-input', timeLimit: 90, question: "Do you watch programmes (28) ________ TV in French too?", correctAnswer: ['on'], contextTextPart5: true },
+            { id: 29, part: 5, type: 'text-input', timeLimit: 90, question: "How about the students... Are (29) ________ friendly?", correctAnswer: ['they'], contextTextPart5: true },
+            { id: 30, part: 5, type: 'text-input', timeLimit: 90, question: "I've got (30) ________ go now, but I'll write again soon.", correctAnswer: ['to'], contextTextPart5: true },
+            { id: 31, part: 6, type: 'writing', timeLimit: 420, question: "Write an email to Pat (25+ words). Say: where to meet, what time to meet, what to buy.", correctAnswer: 'MANUAL_REVIEW', writingPrompt: "You are going shopping with your English friend Pat tomorrow. Write an email to Pat. 🛍️" },
+            { id: 32, part: 7, type: 'writing', timeLimit: 510, question: "Look at the three pictures. Write the story shown in the pictures. (35+ words)", correctAnswer: 'MANUAL_REVIEW', writingPrompt: "Story Prompt: 1) Packing food in kitchen 🍎 2) Picnic near water 🌊 3) Swimming and relaxing 🏊‍♀️", hasVisuals: true }
+        ];
+
+        const ENCOURAGEMENTS = [
+            "You're doing amazing! 🌟", "Keep it up, superstar! ⭐", "Fantastic work! 🎉",
+            "You're so smart! 🧠", "Brilliant! 💎", "Wonderful job! 🌈",
+            "You rock! 🎸", "Super duper! 🦸", "Awesome sauce! 🎨"
+        ];
+
+        const state = {
+            status: 'intro',
+            currentQIndex: 0,
+            timeLeft: 0,
+            answers: {},
+            currentInput: '',
+            timerInterval: null,
+            streak: 0
+        };
+
+        const appDiv = document.getElementById('app');
+
+        // --- HELPER FUNCTIONS ---
+        function spawnConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f7dc6f', '#bb8fce', '#85c1e9'];
+            for(let i = 0; i < 30; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.animationDelay = Math.random() * 0.5 + 's';
+                document.body.appendChild(conf);
+                setTimeout(() => conf.remove(), 3000);
+            }
+        }
+
+        function getEncouragement() {
+            return ENCOURAGEMENTS[Math.floor(Math.random() * ENCOURAGEMENTS.length)];
+        }
+
+        // --- RENDER FUNCTIONS ---
+        function renderIntro() {
+            appDiv.innerHTML = `
+                <div class="min-h-screen bg-gradient-to-br from-purple-400 via-pink-400 to-orange-300 flex items-center justify-center p-4">
+                    <div class="bg-white max-w-2xl w-full p-10 rounded-3xl shadow-2xl text-center slide-in relative overflow-hidden">
+                        <div class="absolute -top-10 -left-10 text-8xl opacity-20 floating">🌟</div>
+                        <div class="absolute -bottom-10 -right-10 text-8xl opacity-20 floating" style="animation-delay: 1s">🎯</div>
+                        
+                        <div class="mb-6 text-6xl bounce">📚</div>
+                        <h1 class="text-4xl font-extrabold mb-2 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                            English Quiz Adventure!
+                        </h1>
+                        <h2 class="text-xl text-gray-500 mb-8">Cambridge A2 Key for Schools ✨</h2>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
+                            <div class="bg-gradient-to-br from-blue-100 to-blue-200 p-5 rounded-2xl transform hover:scale-105 transition-all">
+                                <div class="text-3xl mb-2">⏰</div>
+                                <h3 class="font-bold text-blue-800">Timed Fun</h3>
+                                <p class="text-sm text-blue-700">Each question has its own timer!</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-green-100 to-green-200 p-5 rounded-2xl transform hover:scale-105 transition-all">
+                                <div class="text-3xl mb-2">✨</div>
+                                <h3 class="font-bold text-green-800">Instant Feedback</h3>
+                                <p class="text-sm text-green-700">See how well you did right away!</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-purple-100 to-purple-200 p-5 rounded-2xl transform hover:scale-105 transition-all">
+                                <div class="text-3xl mb-2">🏆</div>
+                                <h3 class="font-bold text-purple-800">Win Points</h3>
+                                <p class="text-sm text-purple-700">Get a score report at the end!</p>
+                            </div>
+                        </div>
+
+                        <button onclick="startExam()" class="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white text-2xl font-bold py-5 px-8 rounded-2xl shadow-lg transition-all transform hover:scale-105 flex items-center justify-center gap-3">
+                            🚀 Start Adventure!
+                        </button>
+                        <p class="mt-4 text-gray-400">32 Questions • Reading & Writing • Let's Go! 🎉</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderVisual(type, content) {
+            switch(type) {
+                case 'sign':
+                    return `
+                        <div class="bg-gradient-to-br from-yellow-100 to-orange-100 border-4 border-orange-400 p-6 rounded-2xl shadow-lg max-w-sm mx-auto my-4 transform hover:rotate-1 transition-all">
+                            <h3 class="text-xl font-bold text-center text-orange-800 pb-2 mb-3 border-b-2 border-orange-300">🏪 ${content.header}</h3>
+                            <ul class="space-y-2">
+                                ${content.items.map(item => `<li class="flex items-center gap-2 text-lg"><span class="text-orange-500">▸</span> ${item}</li>`).join('')}
+                            </ul>
+                        </div>`;
+                case 'email':
+                    return `
+                        <div class="bg-white border-2 border-blue-300 rounded-2xl shadow-lg max-w-md mx-auto my-4 overflow-hidden">
+                            <div class="bg-gradient-to-r from-blue-400 to-blue-500 px-4 py-3 text-white font-bold flex items-center gap-2">📧 New Email!</div>
+                            <div class="p-4 space-y-2">
+                                <div class="flex items-center gap-2 pb-2 border-b border-gray-100"><span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-bold">From</span> ${content.from}</div>
+                                <div class="flex items-center gap-2 pb-2 border-b border-gray-100"><span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-bold">To</span> ${content.to}</div>
+                                <div class="pt-3 text-lg leading-relaxed bg-gray-50 p-4 rounded-xl">${content.body}</div>
+                            </div>
+                        </div>`;
+                case 'notice':
+                    return `
+                        <div class="bg-gradient-to-br from-amber-50 to-yellow-100 border-4 border-dashed border-amber-400 p-6 rounded-2xl max-w-sm mx-auto my-4 shadow-lg">
+                            <div class="font-bold text-xl mb-3 text-center text-amber-800">📌 ${content.header}</div>
+                            <p class="text-center text-lg text-amber-700 italic">${content.body}</p>
+                        </div>`;
+                case 'website':
+                    return `
+                        <div class="border-2 border-gray-200 rounded-2xl max-w-md mx-auto my-4 bg-white shadow-xl overflow-hidden">
+                            <div class="bg-gradient-to-r from-gray-700 to-gray-800 px-4 py-2 flex items-center gap-2">
+                                <div class="flex gap-1.5">
+                                    <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                                    <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                                    <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                                </div>
+                                <div class="flex-1 text-center bg-gray-600 rounded-full px-3 py-1 text-white text-xs">🌐 www.school-events.edu</div>
+                            </div>
+                            <div class="p-6 text-center">
+                                <h2 class="text-2xl font-bold text-blue-600 mb-3">${content.header}</h2>
+                                <button class="bg-gradient-to-r from-orange-400 to-red-400 text-white px-6 py-2 rounded-full font-bold mb-3 shadow-lg transform hover:scale-105 transition-all">🎫 Buy Now</button>
+                                <p class="text-gray-600">${content.body}</p>
+                            </div>
+                        </div>`;
+                case 'phone':
+                    return `
+                        <div class="bg-gradient-to-b from-gray-800 to-gray-900 p-3 rounded-[2.5rem] max-w-xs mx-auto my-4 shadow-2xl">
+                            <div class="bg-white rounded-[2rem] p-1 overflow-hidden">
+                                <div class="bg-gray-100 rounded-t-[1.8rem] h-8 flex justify-center items-center">
+                                    <div class="w-20 h-4 bg-gray-300 rounded-full"></div>
+                                </div>
+                                <div class="p-4 min-h-[200px] flex flex-col">
+                                    <div class="bg-gradient-to-br from-green-100 to-green-200 p-4 rounded-2xl rounded-tl-sm shadow-sm">
+                                        <div class="font-bold text-sm text-green-700 mb-2">${content.sender}</div>
+                                        <p class="text-gray-800">${content.message}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`;
+                default: return '';
+            }
+        }
+
+        function renderExam() {
+            const q = EXAM_DATA[state.currentQIndex];
+            const hasContext = q.contextText || q.contextTextPart3 || q.contextTextPart4 || q.contextTextPart5;
+            
+            let contextHtml = '';
+            if (hasContext) {
+                if (q.contextText) {
+                    contextHtml = `<div class="space-y-4">
+                        ${TEXT_PART_2.map(t => `
+                            <div class="p-4 bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl border-2 border-green-200 hover:shadow-md transition-all">
+                                <h3 class="font-bold text-green-700 mb-2 text-lg">${t.name}</h3>
+                                <p class="text-gray-700 leading-relaxed">${t.text}</p>
+                            </div>`).join('')}
+                    </div>`;
+                } else if (q.contextTextPart3) {
+                    contextHtml = `<div class="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 rounded-2xl border-2 border-blue-200">
+                        <h3 class="text-2xl font-bold mb-2 text-blue-800">📖 Starting at a new school</h3>
+                        <p class="italic text-blue-600 mb-4">By Anna Gray, age 11 ✨</p>
+                        <p class="whitespace-pre-wrap text-gray-700 leading-relaxed">${TEXT_PART_3}</p>
+                    </div>`;
+                } else if (q.contextTextPart4) {
+                    contextHtml = `<div class="bg-gradient-to-br from-amber-50 to-yellow-50 p-6 rounded-2xl border-2 border-amber-200">
+                        <h3 class="text-xl font-bold mb-3 text-amber-800">🏨 Wivenhoe Hotel</h3>
+                        <p class="leading-loose text-gray-700">
+                            Wivenhoe is a beautiful hotel in the countryside... However, there is a big <strong class="bg-yellow-200 px-1 rounded">(19) ...</strong> between Wivenhoe and other hotels. 
+                            In fact, Wivenhoe is a hotel school for young people who are <strong class="bg-yellow-200 px-1 rounded">(20) ...</strong> to get jobs in the hotel or restaurant <strong class="bg-yellow-200 px-1 rounded">(21) ...</strong>.
+                            The students learn by helping staff... while their teachers <strong class="bg-yellow-200 px-1 rounded">(22) ...</strong> them carefully. 
+                            They do everything, from making beds... to preparing menus and <strong class="bg-yellow-200 px-1 rounded">(23) ...</strong> the telephone.
+                            ...visitors say that Wivenhoe is the best hotel they have ever <strong class="bg-yellow-200 px-1 rounded">(24) ...</strong> at.
+                        </p>
+                    </div>`;
+                } else if (q.contextTextPart5) {
+                    contextHtml = `<div class="bg-gradient-to-br from-pink-50 to-rose-50 p-6 rounded-2xl border-2 border-pink-200">
+                        <div class="border-b-2 border-pink-200 mb-4 pb-3">
+                            <p class="text-pink-700"><strong>✉️ From:</strong> Anita</p>
+                            <p class="text-pink-700"><strong>📬 To:</strong> Sasha</p>
+                        </div>
+                        <p class="leading-loose text-gray-700">
+                            Thank you <strong class="bg-pink-200 px-1 rounded">(0) for (25) ...</strong> your email. Living in Canada sounds really great! 🇨🇦 ...
+                            <strong class="bg-pink-200 px-1 rounded">(26) ...</strong> it very cold in Canada? ...
+                            I heard that a <strong class="bg-pink-200 px-1 rounded">(27) ...</strong> of Canadians speak two languages...
+                            Do you watch programmes <strong class="bg-pink-200 px-1 rounded">(28) ...</strong> TV in French too?
+                            How about the students... Are <strong class="bg-pink-200 px-1 rounded">(29) ...</strong> friendly? ...
+                            I've got <strong class="bg-pink-200 px-1 rounded">(30) ...</strong> go now...
+                        </p>
+                    </div>`;
+                }
+            }
+
+            let inputHtml = '';
+            if (q.type === 'multiple-choice') {
+                inputHtml = `<div class="space-y-3">
+                    ${q.options.map(opt => `
+                        <button onclick="updateInput('${opt.id}')" class="option-btn w-full text-left p-4 rounded-2xl border-3 transition-all flex items-center gap-3 ${state.currentInput === opt.id ? 'border-purple-500 bg-gradient-to-r from-purple-100 to-pink-100 shadow-lg scale-[1.02]' : 'border-gray-200 bg-white hover:border-purple-300'}">
+                            <span class="w-10 h-10 flex items-center justify-center rounded-full font-bold text-lg ${state.currentInput === opt.id ? 'bg-purple-500 text-white' : 'bg-gray-100 text-gray-600'}">${opt.id}</span>
+                            <span class="flex-1 text-lg">${opt.text}</span>
+                            <span class="text-2xl">${opt.emoji || ''}</span>
+                        </button>
+                    `).join('')}
+                </div>`;
+            } else if (q.type === 'text-input') {
+                inputHtml = `<div class="mt-4">
+                    <label class="block text-sm font-bold text-purple-700 mb-2">✏️ Type your answer here:</label>
+                    <input type="text" value="${state.currentInput}" oninput="updateInput(this.value)" class="w-full p-4 border-3 border-purple-200 rounded-2xl focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none text-xl bg-purple-50" placeholder="Your answer..." autofocus>
+                </div>`;
+            } else if (q.type === 'writing') {
+                inputHtml = `<div class="mt-4">
+                    <div class="bg-gradient-to-r from-yellow-100 to-orange-100 p-4 mb-4 rounded-2xl border-2 border-yellow-300">
+                        <strong class="text-yellow-800">📝 Your Task:</strong> <span class="text-yellow-700">${q.writingPrompt}</span>
+                    </div>
+                    <textarea oninput="updateInput(this.value)" class="w-full h-48 p-4 border-3 border-purple-200 rounded-2xl focus:border-purple-500 outline-none text-lg leading-relaxed bg-purple-50 resize-none" placeholder="Start writing your amazing story here! ✨">${state.currentInput}</textarea>
+                    <div class="text-right text-purple-600 font-bold mt-2">📊 Words: ${state.currentInput.trim() === '' ? 0 : state.currentInput.trim().split(/\s+/).length}</div>
+                </div>`;
+            }
+
+            const progress = ((state.currentQIndex) / EXAM_DATA.length) * 100;
+            const minutes = Math.floor(state.timeLeft / 60);
+            const seconds = String(state.timeLeft % 60).padStart(2, '0');
+            
+            const partColors = {
+                1: 'from-blue-500 to-cyan-500',
+                2: 'from-green-500 to-emerald-500',
+                3: 'from-purple-500 to-violet-500',
+                4: 'from-orange-500 to-amber-500',
+                5: 'from-pink-500 to-rose-500',
+                6: 'from-teal-500 to-cyan-500',
+                7: 'from-indigo-500 to-purple-500'
+            };
+
+            appDiv.innerHTML = `
+                <div class="min-h-screen bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100">
+                    <header class="bg-gradient-to-r ${partColors[q.part] || 'from-purple-500 to-pink-500'} text-white p-4 shadow-lg sticky top-0 z-50">
+                        <div class="max-w-6xl mx-auto flex justify-between items-center">
+                            <div class="flex items-center gap-4">
+                                <div class="bg-white/20 backdrop-blur rounded-2xl px-4 py-2">
+                                    <h1 class="text-xl font-bold">Part ${q.part}</h1>
+                                    <p class="text-sm opacity-90">Question ${state.currentQIndex + 1} of ${EXAM_DATA.length}</p>
+                                </div>
+                                <div class="hidden md:block text-sm bg-white/10 px-3 py-1 rounded-full">${getEncouragement()}</div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="hidden md:flex items-center gap-2 bg-white/20 px-4 py-2 rounded-full">
+                                    <span class="text-yellow-300 text-xl">⚡</span>
+                                    <span class="font-bold">${state.streak} streak</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-2xl font-bold font-mono px-5 py-3 rounded-2xl ${state.timeLeft < 10 ? 'bg-red-500 animate-pulse' : 'bg-white/20 backdrop-blur'}">
+                                    <span class="text-xl">⏱️</span>
+                                    ${minutes}:${seconds}
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div class="w-full bg-gray-200 h-3 shadow-inner">
+                        <div class="progress-fill h-3 rounded-r-full" style="width: ${progress}%"></div>
+                    </div>
+
+                    <main class="p-4 md:p-8 flex justify-center">
+                        <div class="w-full max-w-6xl grid grid-cols-1 ${hasContext ? 'lg:grid-cols-2' : ''} gap-6 slide-in">
+                            
+                            ${hasContext ? `
+                                <div class="bg-white p-6 rounded-3xl shadow-xl border-t-4 border-blue-400 h-fit max-h-[70vh] overflow-y-auto">
+                                    <h2 class="text-lg font-bold text-gray-400 mb-4 uppercase tracking-widest flex items-center gap-2">📖 Read This First</h2>
+                                    ${contextHtml}
+                                </div>` : ''}
+
+                            <div class="bg-white p-8 rounded-3xl shadow-xl relative overflow-hidden">
+                                <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-purple-200 to-pink-200 rounded-full -translate-y-1/2 translate-x-1/2 opacity-50"></div>
+                                
+                                ${q.visualType ? renderVisual(q.visualType, q.visualContent) : ''}
+                                
+                                ${q.hasVisuals ? `
+                                    <div class="flex gap-3 mb-6 justify-center flex-wrap">
+                                        <div class="w-28 h-28 bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center rounded-2xl border-2 border-green-300 text-4xl">🍎</div>
+                                        <div class="w-28 h-28 bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center rounded-2xl border-2 border-blue-300 text-4xl">🧺</div>
+                                        <div class="w-28 h-28 bg-gradient-to-br from-cyan-100 to-cyan-200 flex items-center justify-center rounded-2xl border-2 border-cyan-300 text-4xl">🏊</div>
+                                    </div>` : ''}
+
+                                <div class="bg-gradient-to-r from-purple-100 to-pink-100 p-4 rounded-2xl mb-6 relative z-10">
+                                    <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                                        <span class="bg-purple-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm">${state.currentQIndex + 1}</span>
+                                        ${q.question}
+                                    </h3>
+                                </div>
+                                
+                                ${inputHtml}
+
+                                <div class="mt-8 flex justify-end">
+                                    <button onclick="handleNextQuestion()" class="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold py-4 px-8 rounded-2xl shadow-lg transition-all transform hover:scale-105 flex items-center gap-2 text-lg">
+                                        ${state.currentQIndex === EXAM_DATA.length - 1 ? '🎉 Finish!' : '➡️ Next'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            `;
+            
+            const inputEl = document.querySelector('input[type="text"], textarea');
+            if(inputEl) inputEl.focus();
+        }
+
+        function renderFinished() {
+            spawnConfetti();
+            
+            let score = 0;
+            let total = EXAM_DATA.filter(q => q.type !== 'writing').length;
+            
+            EXAM_DATA.forEach(q => {
+                if (q.type === 'writing') return;
+                const userAnswer = state.answers[q.id];
+                if (Array.isArray(q.correctAnswer)) {
+                    if (q.correctAnswer.includes(userAnswer?.toLowerCase()?.trim())) score++;
+                } else {
+                    if (userAnswer === q.correctAnswer) score++;
+                }
+            });
+
+            const percentage = Math.round((score / total) * 100);
+            let grade = '🌟';
+            let message = "Good effort!";
+            if (percentage >= 90) { grade = '🏆'; message = "AMAZING! You're a superstar!"; }
+            else if (percentage >= 80) { grade = '🥇'; message = "Excellent work!"; }
+            else if (percentage >= 70) { grade = '🥈'; message = "Great job!"; }
+            else if (percentage >= 60) { grade = '🥉'; message = "Well done!"; }
+
+            appDiv.innerHTML = `
+                <div class="min-h-screen bg-gradient-to-br from-purple-400 via-pink-400 to-orange-300 flex items-center justify-center p-4">
+                    <div class="bg-white max-w-2xl w-full p-10 rounded-3xl shadow-2xl text-center slide-in relative overflow-hidden">
+                        <div class="absolute -top-16 -left-16 text-[150px] opacity-10">${grade}</div>
+                        
+                        <div class="text-8xl mb-4 bounce">${grade}</div>
+                        <h1 class="text-4xl font-extrabold mb-2 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                            Quiz Complete!
+                        </h1>
+                        <p class="text-xl text-gray-500 mb-6">${message}</p>
+                        
+                        <div class="bg-gradient-to-br from-purple-100 to-pink-100 p-8 rounded-3xl mb-8">
+                            <div class="text-6xl font-extrabold text-purple-600 mb-2">${score}/${total}</div>
+                            <div class="text-2xl text-purple-500">${percentage}% Correct!</div>
+                            <div class="mt-4 bg-gray-200 h-4 rounded-full overflow-hidden">
+                                <div class="bg-gradient-to-r from-green-400 to-emerald-400 h-4 rounded-full transition-all" style="width: ${percentage}%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-4 mb-8 text-center">
+                            <div class="bg-blue-100 p-4 rounded-2xl">
+                                <div class="text-3xl mb-1">📝</div>
+                                <div class="text-sm text-blue-700">32 Questions</div>
+                            </div>
+                            <div class="bg-green-100 p-4 rounded-2xl">
+                                <div class="text-3xl mb-1">✅</div>
+                                <div class="text-sm text-green-700">${score} Correct</div>
+                            </div>
+                            <div class="bg-purple-100 p-4 rounded-2xl">
+                                <div class="text-3xl mb-1">⭐</div>
+                                <div class="text-sm text-purple-700">${percentage}% Score</div>
+                            </div>
+                        </div>
+
+                        <button onclick="generateReport()" class="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-bold py-4 px-8 rounded-2xl shadow-lg transition-all transform hover:scale-105 flex items-center justify-center gap-3 text-xl mb-4">
+                            📄 Download Report
+                        </button>
+                        
+                        <button onclick="location.reload()" class="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold py-4 px-8 rounded-2xl shadow-lg transition-all transform hover:scale-105 flex items-center justify-center gap-3 text-xl">
+                            🔄 Try Again
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- LOGIC ---
+        function startExam() {
+            state.status = 'active';
+            state.timeLeft = EXAM_DATA[0].timeLimit;
+            state.currentQIndex = 0;
+            renderExam();
+            startTimer();
+        }
+
+        function startTimer() {
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            state.timerInterval = setInterval(() => {
+                if (state.timeLeft <= 1) {
+                    handleNextQuestion(true);
+                } else {
+                    state.timeLeft--;
+                    const minutes = Math.floor(state.timeLeft / 60);
+                    const seconds = String(state.timeLeft % 60).padStart(2, '0');
+                    const timerEl = document.querySelector('header .font-mono');
+                    if (timerEl) {
+                        timerEl.innerHTML = `<span class="text-xl">⏱️</span> ${minutes}:${seconds}`;
+                        if (state.timeLeft < 10) {
+                            timerEl.classList.add('bg-red-500', 'animate-pulse');
+                        }
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateInput(val) {
+            state.currentInput = val;
+            if(EXAM_DATA[state.currentQIndex].type === 'multiple-choice') renderExam();
+        }
+
+        function handleNextQuestion(forced = false) {
+            const currentQ = EXAM_DATA[state.currentQIndex];
+            state.answers[currentQ.id] = state.currentInput;
+            state.currentInput = '';
+
+            if (state.currentQIndex < EXAM_DATA.length - 1) {
+                state.currentQIndex++;
+                state.timeLeft = EXAM_DATA[state.currentQIndex].timeLimit;
+                renderExam();
+            } else {
+                finishExam();
+            }
+        }
+
+        function finishExam() {
+            state.status = 'finished';
+            clearInterval(state.timerInterval);
+            renderFinished();
+        }
+
+        function generateReport() {
+            let score = 0;
+            let totalScore = 0;
+            const reportData = [];
+
+            EXAM_DATA.forEach(q => {
+                totalScore++;
+                const userAnswer = state.answers[q.id];
+                let correct = false;
+
+                if (q.type === 'writing') {
+                    if (userAnswer && userAnswer.split(' ').length > 15) { score++; correct = true; }
+                    reportData.push({ q: `Part ${q.part}`, type: '✍️ Writing', correct, userAns: userAnswer || '(empty)' });
+                } else if (Array.isArray(q.correctAnswer)) {
+                    if (q.correctAnswer.includes(userAnswer?.toLowerCase()?.trim())) { score++; correct = true; }
+                    reportData.push({ q: q.id, type: '📝 Fill-in', correct, userAns: userAnswer || '(empty)', correctAns: q.correctAnswer[0] });
+                } else {
+                    if (userAnswer === q.correctAnswer) { score++; correct = true; }
+                    reportData.push({ q: q.id, type: '🔘 Choice', correct, userAns: userAnswer || '(empty)', correctAns: q.correctAnswer });
+                }
+            });
+
+            const percentage = Math.round((score / totalScore) * 100);
+            
+            const htmlContent = `
+                <html><head><meta charset='utf-8'><title>Quiz Report</title>
+                <style>body { font-family: Arial, sans-serif; padding: 40px; }
+                h1 { color: #7c3aed; } table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+                th { background: #f3e8ff; } .correct { color: green; } .incorrect { color: red; }</style>
+                </head><body>
+                <h1>🌟 English Quiz Adventure - Results Report</h1>
+                <h2>Score: ${score} / ${totalScore} (${percentage}%)</h2>
+                <p><strong>Grade:</strong> ${percentage >= 90 ? '🏆 Excellent!' : percentage >= 70 ? '⭐ Great Job!' : '💪 Keep Practicing!'}</p>
+                <table>
+                    <tr><th>#</th><th>Type</th><th>Your Answer</th><th>Correct Answer</th><th>Result</th></tr>
+                    ${reportData.map(r => `<tr><td>${r.q}</td><td>${r.type}</td><td>${r.userAns}</td><td>${r.correctAns || '-'}</td><td class="${r.correct ? 'correct' : 'incorrect'}">${r.correct ? '✅' : '❌'}</td></tr>`).join('')}
+                </table>
+                <h3 style="margin-top: 30px;">Tips for Next Time:</h3>
+                <ul>
+                    <li>Read each question carefully</li>
+                    <li>Look for key words in the text</li>
+                    <li>Practice makes perfect! 🌟</li>
+                </ul>
+                </body></html>
+            `;
+            
+            const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'Quiz_Report.doc';
+            link.click();
+        }
+
+        renderIntro();
+    </script>
+</body>
+</html>
